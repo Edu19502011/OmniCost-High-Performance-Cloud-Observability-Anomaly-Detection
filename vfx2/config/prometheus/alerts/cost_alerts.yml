@@ -1,0 +1,91 @@
+groups:
+  - name: cost_alerts
+    interval: 1m
+    rules:
+      # Alerta de spike de custo
+      - alert: CostSpikeDetected
+        expr: rate(cost_total_dollars[5m]) > 100
+        for: 5m
+        labels:
+          severity: critical
+          component: cost
+        annotations:
+          summary: "Cost spike detected"
+          description: "Cost increased significantly in the last 5 minutes"
+
+      # Alerta de anomalia
+      - alert: HighAnomalyRate
+        expr: rate(cost_anomalies_detected_total{severity="high"}[10m]) > 5
+        for: 10m
+        labels:
+          severity: warning
+          component: anomaly
+        annotations:
+          summary: "High rate of cost anomalies"
+          description: "More than 5 high-severity anomalies detected in 10 minutes"
+
+      # Alerta de erro de ingestão
+      - alert: IngestionFailureRate
+        expr: rate(cost_ingestion_errors_total[5m]) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+          component: ingestion
+        annotations:
+          summary: "High ingestion failure rate"
+          description: "Ingestion error rate above 10% for 5 minutes"
+
+      # Alerta de latência de API
+      - alert: HighAPILatency
+        expr: histogram_quantile(0.95, rate(cost_api_latency_seconds_bucket[5m])) > 1
+        for: 5m
+        labels:
+          severity: warning
+          component: api
+        annotations:
+          summary: "High API latency"
+          description: "95th percentile API latency above 1 second"
+
+      # Alerta de cache miss rate
+      - alert: HighCacheMissRate
+        expr: rate(cost_cache_misses_total[5m]) / (rate(cost_cache_hits_total[5m]) + rate(cost_cache_misses_total[5m])) > 0.5
+        for: 10m
+        labels:
+          severity: info
+          component: cache
+        annotations:
+          summary: "High cache miss rate"
+          description: "Cache miss rate above 50% for 10 minutes"
+
+      # Alerta de sistema não saudável
+      - alert: SystemUnhealthy
+        expr: cost_system_health < 1
+        for: 2m
+        labels:
+          severity: critical
+          component: system
+        annotations:
+          summary: "System component unhealthy"
+          description: "One or more system components are unhealthy"
+
+      # Alerta de rate limit
+      - alert: RateLimitHit
+        expr: rate(cost_rate_limit_hits_total[5m]) > 10
+        for: 5m
+        labels:
+          severity: warning
+          component: rate_limit
+        annotations:
+          summary: "High rate limit hits"
+          description: "Provider rate limits being hit frequently"
+
+      # Alerta de worker pool saturado
+      - alert: WorkerPoolSaturated
+        expr: cost_queued_jobs > 100
+        for: 5m
+        labels:
+          severity: warning
+          component: workers
+        annotations:
+          summary: "Worker pool saturated"
+          description: "More than 100 jobs queued for 5 minutes"
